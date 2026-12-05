@@ -1,5 +1,5 @@
 """
-Adaptive Risk-Based MFA System — main Flask application (Report 3 version).
+Adaptive Risk-Based MFA System — main Flask application.
 
 Routes:
     GET/POST  /register     create account (provisions TOTP)
