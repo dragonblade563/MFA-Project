@@ -11,14 +11,11 @@ Every command and expected output in this guide was run and checked.
 5. [Manual walkthrough in the browser (with your phone)](#5-manual-walkthrough-in-the-browser)
 6. [Run the attack simulator](#6-run-the-attack-simulator)
 7. [See the admin dashboard](#7-see-the-admin-dashboard)
-8. [OPTIONAL: VM lab (real two-machine attack)](#8-optional-vm-lab-real-two-machine-attack)
-9. [OPTIONAL: real geolocation (GeoLite2)](#9-optional-real-geolocation-geolite2)
-10. [The live demo script (about 10 minutes)](#10-the-live-demo-script-about-10-minutes)
-11. [Recording a backup demo video](#11-recording-a-backup-demo-video)
-12. [Final report: what to include and which evidence to capture](#12-final-report-checklist)
-13. [Troubleshooting](#13-troubleshooting)
-14. [Questions you should be ready for](#14-questions-you-should-be-ready-for)
-15. [Cheat sheets](#15-cheat-sheets)
+8. [The live demo script (about 10 minutes)](#8-the-live-demo-script-about-10-minutes)
+9. [Recording a backup demo video](#9-recording-a-backup-demo-video)
+10. [Final report: what to include and which evidence to capture](#10-final-report-checklist)
+11. [Troubleshooting](#11-troubleshooting)
+12. [Cheat sheets](#12-cheat-sheets)
 
 ---
 
@@ -256,86 +253,8 @@ redirected to login; a normal user gets **403 Forbidden**.
 
 ---
 
-## 8. OPTIONAL: VM lab (real two-machine attack)
 
-Skip this unless you want an extra-convincing segment where the attacker is a
-real separate machine. Budget about 45 minutes the first time.
-
-### 8.1 Topology
-```
- [ Server VM ]  <---- Host-only network 192.168.56.0/24 ---->  [ Attacker VM ]
- runs app.py                                                    runs simulate_logins.py
- 192.168.56.101                                                 192.168.56.102
-```
-A *Host-only* (or *Internal*) network keeps the lab completely off your Wi-Fi and
-the internet. **Never expose this app to a public network**: it uses Flask's
-development server and has had no production hardening or external review.
-
-### 8.2 Create the VMs
-1. Install **VirtualBox** (free; VMware Workstation Player or UTM on Apple Silicon also work).
-2. Download **Ubuntu 24.04 LTS** (Desktop or Server ISO). For the attacker VM, Kali Linux is fine too but not necessary.
-3. Create two VMs: **2 CPUs, 4 GB RAM, 25 GB disk** each (the server VM can be 2 GB).
-4. Network: give each VM **two adapters**: Adapter 1 = NAT (internet for installs), Adapter 2 = **Host-only Adapter**. (VirtualBox: *File → Tools → Network Manager → Host-only Networks* to create `vboxnet0`.)
-5. Install Ubuntu in both. Then in each VM:
-   ```bash
-   sudo apt update && sudo apt install -y python3 python3-venv python3-pip unzip
-   ip -4 addr          # note the 192.168.56.x address on the host-only interface
-   ```
-6. Copy the project zip into both VMs (drag-and-drop, shared folder, or `scp`), unzip it, then do the **macOS / Linux** install from section 2 in each.
-
-### 8.3 Tell the app where "Jacksonville" and "Tokyo" are
-Private IPs have no real location, so add your two VM addresses to the mock table
-in `geo.py` on the **server VM** (adjust IPs to match yours):
-
-```python
-_MOCK_TABLE = [
-    ("192.168.56.101/32", "Jacksonville", "US", 30.3322, -81.6557),   # server/victim side
-    ("192.168.56.102/32", "Tokyo",        "JP", 35.6762, 139.6503),   # attacker VM
-    # ... existing rows stay ...
-]
-```
-Be upfront in your report that this is a *lab mapping*, not real geolocation.
-
-### 8.4 Run it
-**Server VM** (do **not** set `TRUST_XFF`, so the app sees real source IPs):
-```bash
-HOST=0.0.0.0 ADMIN_USERNAME=admin python app.py
-```
-**Attacker VM:**
-```bash
-MFA_BASE_URL=http://192.168.56.101:5000 python scripts/simulate_logins.py --attack
-```
-Now the audit log shows the attacker's *real* IP (`192.168.56.102`) and your
-device's IP separately. For a travel demo: log in normally from a browser on the
-server VM's side (or your host's browser pointing at the server VM) so a trusted
-device exists, then log in as the same user from the attacker VM within seconds.
-
-> The simulator always uses its own User-Agent and fingerprint, so from the
-> attacker VM the attacker is naturally a "new device" too, which is realistic.
-
-Port-forward alternative (no second VM): VirtualBox *Settings → Network → NAT →
-Port Forwarding*: host 5000 → guest 5000, then run the server in the VM with
-`HOST=0.0.0.0` and browse to `http://127.0.0.1:5000` on your host.
-
----
-
-## 9. OPTIONAL: real geolocation (GeoLite2)
-
-Only useful when requests come from **public** IPs. For a classroom demo
-on one machine or a VM lab, the mock table is the right choice. If you still want it:
-
-1. Create a free account at maxmind.com and download **GeoLite2-City.mmdb**.
-2. `pip install geoip2`
-3. Put the file in the project folder (or set `GEOIP_DB_PATH=/full/path/GeoLite2-City.mmdb`) and restart the server.
-
-`geo.py` uses it automatically when the file exists and falls back to the mock
-table otherwise. Not used for the final report unless you actually run it; the
-report should say which backend produced your results. MaxMind's license also
-requires you not to redistribute the database, so don't commit it to a public repo.
-
----
-
-## 10. The live demo script (about 10 minutes)
+## 8. The live demo script (about 10 minutes)
 
 ### Before you start (5 minutes, do this *before* the class begins)
 - [ ] `python -m unittest discover -s tests` → **OK** (29 tests)
@@ -376,7 +295,7 @@ Close with the limitations (section 14, question 1) so you say them before anyon
 
 ---
 
-## 11. Recording a backup demo video
+## 9. Recording a backup demo video
 
 * **Windows:** `Win + G` (Xbox Game Bar) → Record, or OBS Studio.
 * **macOS:** `Cmd + Shift + 5` → *Record Selected Portion* (or QuickTime).
@@ -389,7 +308,7 @@ cloud drive. Also record your phone screen showing the code if you want the
 
 ---
 
-## 12. Final report checklist
+## 10. Final report checklist
 
 Suggested structure (adjust to your assignment's rubric):
 
@@ -414,7 +333,7 @@ Suggested structure (adjust to your assignment's rubric):
 
 ---
 
-## 13. Troubleshooting
+## 11. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -447,21 +366,9 @@ Stop the server with **Ctrl+C** in its terminal.
 
 ---
 
-## 14. Questions you should be ready for
 
-1. **"What are the weaknesses?"** (say these first): geolocation is a mock table unless GeoLite2 is configured; the browser fingerprint is client-controlled, so it's a recognition aid and not an authentication factor; rate-limit state and sessions live in one process's memory; weights/thresholds are hand-chosen, not learned from data; windows of 10 minutes mean *very* slow guessing evades velocity (step-up is the backstop); no backup codes, so a lost authenticator locks you out; dev server over HTTP only.
-2. **"Why TOTP and not SMS?"** SMS can be SIM-swapped or intercepted; TOTP is an open standard (RFC 6238) that works offline and the secret never travels after enrolment. (WebAuthn is stronger still because it is phishing-resistant; mention it as future work.)
-3. **"Why bcrypt?"** Deliberately slow, salted per password, and a vetted library, so no home-made crypto.
-4. **"Why 30 and 70?"** 30 is low enough that a single strong signal (new device = 35) triggers step-up, while a single weak one (new IP = 25) does not; 70 needs several signals together (for example new IP 25 + impossible travel 45). The owner-under-attack case (50) must stay below 70 so attackers cannot lock owners out. The numbers are tunable and a proper evaluation would tune them on labelled data.
-5. **"Can an attacker who has the password and the TOTP code get in?"** Yes, if they have both factors *and* look like the user (known device, known place); that's phishing in real time. The system raises the bar; it doesn't make takeover impossible.
-6. **"How do you stop someone brute-forcing the 6-digit code?"** Five wrong codes destroy the pending login, plus the per-IP rate limit.
-7. **"What if the attacker spoofs their location/IP?"** The app ignores `X-Forwarded-For` unless explicitly told to trust a proxy (`TRUST_XFF`), which is off by default. The simulator uses it only for the local demo. I fixed this vulnerability after my own review.
-8. **"Is the demo realistic?"** The decision logic and the web flow are real and exercised end-to-end over HTTP; the *attackers* are scripted and the *locations* are mocked, as stated.
-9. **"What did you learn?"** Best answer: reviewing your own code adversarially found the baseline-poisoning bug, the unauthenticated admin page, and the unlimited TOTP guesses, none of which showed up in normal use.
 
----
-
-## 15. Cheat sheets
+## 14. Cheat sheets
 
 ### Signals and weights
 | Signal | Points | Triggers when |
