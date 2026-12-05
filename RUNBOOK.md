@@ -12,10 +12,8 @@ Every command and expected output in this guide was run and checked.
 6. [Run the attack simulator](#6-run-the-attack-simulator)
 7. [See the admin dashboard](#7-see-the-admin-dashboard)
 8. [The live demo script (about 10 minutes)](#8-the-live-demo-script-about-10-minutes)
-9. [Recording a backup demo video](#9-recording-a-backup-demo-video)
-10. [Final report: what to include and which evidence to capture](#10-final-report-checklist)
-11. [Troubleshooting](#11-troubleshooting)
-12. [Cheat sheets](#12-cheat-sheets)
+9. [Troubleshooting](#9-troubleshooting)
+10. [Cheat sheets](#10-cheat-sheets)
 
 ---
 
@@ -295,45 +293,8 @@ Close with the limitations (section 14, question 1) so you say them before anyon
 
 ---
 
-## 9. Recording a backup demo video
 
-* **Windows:** `Win + G` (Xbox Game Bar) → Record, or OBS Studio.
-* **macOS:** `Cmd + Shift + 5` → *Record Selected Portion* (or QuickTime).
-* **Linux:** OBS Studio or SimpleScreenRecorder.
-
-Record Parts A–D in one take (about 8–10 min), narrate as you go, keep the
-terminal font large (zoom in), export as MP4 and keep a copy on a USB stick or
-cloud drive. Also record your phone screen showing the code if you want the
-"real second factor" visible, or just narrate it.
-
----
-
-## 10. Final report checklist
-
-Suggested structure (adjust to your assignment's rubric):
-
-1. **Introduction and problem**: static vs adaptive authentication; account takeover.
-2. **Design**: architecture diagram (browser → Flask → risk engine → DB; TOTP step-up), the signal table, thresholds, decision flow.
-3. **Implementation**: modules (`risk_engine.py`, `geo.py`, `auth_utils.py`, `app.py`), key security controls.
-4. **Security review of the first prototype** (your strongest section): the 8 findings table and fixes (also the spray gap closed later).
-5. **Evaluation**: test suite (29 tests), mutation check (3 flaws re-introduced and caught), simulation results table, scenario scores.
-6. **Limitations and future work**: mock geolocation, client-controlled fingerprint, single-process limiter/sessions, fixed weights not learned from data, no backup codes, `admin` name convention, 10-minute windows evaded by very slow attacks, no HTTPS in the demo.
-7. **Conclusion**.
-8. **Appendix**: screenshots and the commands from this runbook.
-
-**Evidence to capture (do these once the system is running):**
-- [ ] Screenshot: passing tests (`Ran 29 tests ... OK`)
-- [ ] Screenshot: the step-up page, and the dashboard showing score 60 then score 0
-- [ ] Screenshot: simulator output (`--all`)
-- [ ] Screenshot: `/admin` with charts and the audit log (clearly showing a blocked row and its signals)
-- [ ] Screenshot: `/admin` as a normal user → 403
-- [ ] Optional but strong: a table of detection results across your scenarios, and (if time) a small labelled synthetic set of logins with false-positive / false-negative counts for a few weight settings
-
-**Be accurate about what you ran.** Describe geolocation as "mock table" unless you used GeoLite2, and test `static/fp.js` in a real browser before claiming it works (the automated tests cannot execute browser JavaScript).
-
----
-
-## 11. Troubleshooting
+## 9. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -368,7 +329,7 @@ Stop the server with **Ctrl+C** in its terminal.
 
 
 
-## 14. Cheat sheets
+## 10. Cheat sheets
 
 ### Signals and weights
 | Signal | Points | Triggers when |
