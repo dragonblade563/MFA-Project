@@ -1,0 +1,7 @@
+flask
+flask-sqlalchemy
+bcrypt
+pyotp
+requests
+# optional: real IP geolocation (needs a free MaxMind GeoLite2-City.mmdb file)
+# geoip2
